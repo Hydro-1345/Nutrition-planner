@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Meal Generator - Generate personalized weekly meal plans based on your dietary preferences and calorie goals.">
+    <title>AI Meal Generator - Nutrition & Meal Planner</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🥗</span>
+                <span class="brand-text">NutriPlan</span>
+            </div>
+            
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link" aria-label="Home">Home</a>
+                <a href="dashboard.html" class="nav-link" aria-label="Dashboard">Dashboard</a>
+                <a href="meal-planner.html" class="nav-link" aria-label="Meal Planner">Meal Planner</a>
+                <a href="ai-meal-generator.html" class="nav-link active" aria-label="AI Meal Generator">AI Generator</a>
+                <a href="progress.html" class="nav-link" aria-label="Progress">Progress</a>
+                <a href="meal-library.html" class="nav-link" aria-label="Meal Library">Meal Library</a>
+                <a href="profile.html" class="nav-link" aria-label="Profile">Profile</a>
+            </div>
+            
+            <div class="nav-controls">
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+                <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>🤖 AI Meal Generator</h1>
+                <p>Generate personalized weekly meal plans powered by AI</p>
+            </div>
+
+            <!-- AI Generator Form -->
+            <div class="form-section">
+                <div class="form-card">
+                    <h2>Generate Your Perfect Meal Plan</h2>
+                    <form id="ai-generator-form" class="ai-generator-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="calorie-goal">Daily Calorie Goal *</label>
+                                <input type="number" id="calorie-goal" name="calorieGoal" min="1000" max="5000" 
+                                       placeholder="e.g., 2000" required>
+                                <small>Enter your target daily calorie intake</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="dietary-preference">Dietary Preference *</label>
+                                <select id="dietary-preference" name="dietaryPreference" required>
+                                    <option value="">Select preference</option>
+                                    <option value="balanced">Balanced</option>
+                                    <option value="high-protein">High Protein</option>
+                                    <option value="low-carb">Low Carb</option>
+                                    <option value="keto">Keto</option>
+                                    <option value="vegan">Vegan</option>
+                                    <option value="vegetarian">Vegetarian</option>
+                                    <option value="paleo">Paleo</option>
+                                    <option value="mediterranean">Mediterranean</option>
+                                    <option value="dash">DASH</option>
+                                    <option value="flexitarian">Flexitarian</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="meal-frequency">Meals per Day</label>
+                                <select id="meal-frequency" name="mealFrequency">
+                                    <option value="3">3 meals</option>
+                                    <option value="4">4 meals</option>
+                                    <option value="5">5 meals</option>
+                                    <option value="6">6 meals</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cooking-time">Cooking Time Preference</label>
+                                <select id="cooking-time" name="cookingTime">
+                                    <option value="quick">Quick (15-30 min)</option>
+                                    <option value="moderate">Moderate (30-60 min)</option>
+                                    <option value="elaborate">Elaborate (60+ min)</option>
+                                    <option value="any">Any</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dietary-restrictions">Dietary Restrictions & Allergies</label>
+                            <textarea id="dietary-restrictions" name="dietaryRestrictions" 
+                                      placeholder="e.g., No nuts, gluten-free, lactose intolerant..."></textarea>
+                            <small>List any foods to avoid or allergies</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="preferred-cuisines">Preferred Cuisines</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="cuisines" value="italian">
+                                    <span>Italian</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="cuisines" value="asian">
+                                    <span>Asian</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="cuisines" value="mexican">
+                                    <span>Mexican</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="cuisines" value="indian">
+                                    <span>Indian</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="cuisines" value="american">
+                                    <span>American</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="cuisines" value="mediterranean">
+                                    <span>Mediterranean</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="generate-btn">
+                                <span class="btn-text">Generate Meal Plan</span>
+                                <span class="btn-loading" style="display: none;">
+                                    <span class="spinner"></span>
+                                    Generating...
+                                </span>
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="clear-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Generated Meal Plan Results -->
+            <div id="meal-plan-results" class="meal-plan-results" style="display: none;">
+                <div class="results-header">
+                    <h2>Your AI-Generated Meal Plan</h2>
+                    <div class="results-actions">
+                        <button class="btn btn-primary" id="download-plan">📥 Download Plan</button>
+                        <button class="btn btn-secondary" id="regenerate-plan">🔄 Regenerate</button>
+                    </div>
+                </div>
+                
+                <div class="meal-plan-summary">
+                    <div class="summary-card">
+                        <h3>Plan Summary</h3>
+                        <div class="summary-stats">
+                            <div class="stat">
+                                <span class="stat-label">Daily Calories</span>
+                                <span class="stat-value" id="summary-calories">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Dietary Style</span>
+                                <span class="stat-value" id="summary-diet">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Meals per Day</span>
+                                <span class="stat-value" id="summary-meals">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weekly-meal-plan">
+                    <div class="week-navigation">
+                        <button class="week-nav-btn" id="prev-week">← Previous Week</button>
+                        <span class="week-display" id="week-display">Week of [Date]</span>
+                        <button class="week-nav-btn" id="next-week">Next Week →</button>
+                    </div>
+                    
+                    <div class="meal-plan-table-container">
+                        <table class="meal-plan-table" id="meal-plan-table">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Breakfast</th>
+                                    <th>Lunch</th>
+                                    <th>Dinner</th>
+                                    <th>Snacks</th>
+                                    <th>Daily Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meal-plan-tbody">
+                                <!-- Generated meal plan rows will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="meal-plan-actions">
+                    <button class="btn btn-primary" id="save-to-calendar">📅 Save to Calendar</button>
+                    <button class="btn btn-secondary" id="add-to-meal-planner">➕ Add to Meal Planner</button>
+                    <button class="btn btn-secondary" id="share-plan">📤 Share Plan</button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading-state" class="loading-state" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                    <h3>Generating Your Meal Plan</h3>
+                    <p>Our AI is creating a personalized meal plan just for you...</p>
+                    <div class="loading-steps">
+                        <div class="step active">Analyzing preferences</div>
+                        <div class="step">Selecting recipes</div>
+                        <div class="step">Balancing nutrition</div>
+                        <div class="step">Finalizing plan</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script src="js/ai-meal-generator.js"></script>
+</body>
+</html>

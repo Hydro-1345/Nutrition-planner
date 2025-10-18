@@ -15,7 +15,11 @@ const APP_CONFIG = {
       profile: 'profile',
       meals: 'meals',
       mealLibrary: 'meal_library',
-      goals: 'goals'
+      goals: 'goals',
+      aiGeneratedPlans: 'ai_generated_plans',
+      aiGeneratorPreferences: 'ai_generator_preferences',
+      userSettings: 'user_settings',
+      appData: 'app_data'
     }
   },
   defaults: {
@@ -106,6 +110,139 @@ class StorageManager {
       return true;
     } catch (error) {
       console.error('Error clearing localStorage:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get storage usage information
+   * @returns {Object} Storage usage stats
+   */
+  static getStorageUsage() {
+    try {
+      let totalSize = 0;
+      let itemCount = 0;
+      const keys = Object.keys(localStorage);
+      
+      keys.forEach(key => {
+        if (key.startsWith(APP_CONFIG.storage.prefix)) {
+          const value = localStorage.getItem(key);
+          totalSize += key.length + (value ? value.length : 0);
+          itemCount++;
+        }
+      });
+
+      return {
+        totalSize: totalSize,
+        totalSizeKB: Math.round(totalSize / 1024 * 100) / 100,
+        itemCount: itemCount,
+        maxSize: 5 * 1024 * 1024, // 5MB typical limit
+        usagePercentage: Math.round((totalSize / (5 * 1024 * 1024)) * 100)
+      };
+    } catch (error) {
+      console.error('Error getting storage usage:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Export all app data as JSON
+   * @returns {string} JSON string of all app data
+   */
+  static exportAllData() {
+    try {
+      const data = {};
+      const keys = Object.keys(localStorage);
+      
+      keys.forEach(key => {
+        if (key.startsWith(APP_CONFIG.storage.prefix)) {
+          const shortKey = key.replace(APP_CONFIG.storage.prefix, '');
+          const value = localStorage.getItem(key);
+          data[shortKey] = value ? JSON.parse(value) : null;
+        }
+      });
+
+      return JSON.stringify({
+        exportDate: new Date().toISOString(),
+        appVersion: APP_CONFIG.version,
+        data: data
+      }, null, 2);
+    } catch (error) {
+      console.error('Error exporting data:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Import app data from JSON
+   * @param {string} jsonData - JSON string of app data
+   * @returns {boolean} Success status
+   */
+  static importData(jsonData) {
+    try {
+      const importData = JSON.parse(jsonData);
+      
+      if (!importData.data) {
+        throw new Error('Invalid data format');
+      }
+
+      Object.keys(importData.data).forEach(key => {
+        const fullKey = APP_CONFIG.storage.prefix + key;
+        const value = importData.data[key];
+        localStorage.setItem(fullKey, JSON.stringify(value));
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Error importing data:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Backup specific data type
+   * @param {string} dataType - Type of data to backup
+   * @returns {Object|null} Backup data or null if error
+   */
+  static backupDataType(dataType) {
+    try {
+      const key = APP_CONFIG.storage.keys[dataType];
+      if (!key) {
+        throw new Error(`Unknown data type: ${dataType}`);
+      }
+
+      const data = this.get(key);
+      return {
+        type: dataType,
+        data: data,
+        backupDate: new Date().toISOString(),
+        version: APP_CONFIG.version
+      };
+    } catch (error) {
+      console.error(`Error backing up ${dataType}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Restore specific data type from backup
+   * @param {Object} backupData - Backup data object
+   * @returns {boolean} Success status
+   */
+  static restoreDataType(backupData) {
+    try {
+      if (!backupData.type || !backupData.data) {
+        throw new Error('Invalid backup data format');
+      }
+
+      const key = APP_CONFIG.storage.keys[backupData.type];
+      if (!key) {
+        throw new Error(`Unknown data type: ${backupData.type}`);
+      }
+
+      return this.set(key, backupData.data);
+    } catch (error) {
+      console.error(`Error restoring ${backupData.type}:`, error);
       return false;
     }
   }
@@ -1054,6 +1191,7 @@ class App {
     this.initializeManagers();
     this.setupGlobalErrorHandling();
     this.loadInitialData();
+    this.initializePWA();
   }
 
   /**
@@ -1193,6 +1331,208 @@ class App {
     // Trigger page-specific refresh
     const event = new CustomEvent('dataRefresh');
     document.dispatchEvent(event);
+  }
+
+  /**
+   * Initialize PWA functionality
+   */
+  initializePWA() {
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('Service Worker registered successfully:', registration.scope);
+            
+            // Check for updates
+            registration.addEventListener('updatefound', () => {
+              const newWorker = registration.installing;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  // New content is available, show update notification
+                  this.showUpdateNotification();
+                }
+              });
+            });
+          })
+          .catch((error) => {
+            console.error('Service Worker registration failed:', error);
+          });
+      });
+    }
+
+    // Handle PWA install prompt
+    this.setupPWAInstallPrompt();
+
+    // Setup offline/online detection
+    this.setupOfflineDetection();
+  }
+
+  /**
+   * Setup PWA install prompt
+   */
+  setupPWAInstallPrompt() {
+    let deferredPrompt;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault();
+      // Stash the event so it can be triggered later
+      deferredPrompt = e;
+      // Show install button or notification
+      this.showInstallPrompt(deferredPrompt);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      console.log('PWA was installed');
+      NotificationManager.showSuccess('App installed successfully!');
+      deferredPrompt = null;
+    });
+  }
+
+  /**
+   * Show install prompt
+   * @param {Event} deferredPrompt - Deferred install prompt event
+   */
+  showInstallPrompt(deferredPrompt) {
+    // Create install button or notification
+    const installBanner = document.createElement('div');
+    installBanner.className = 'install-banner';
+    installBanner.innerHTML = `
+      <div class="install-content">
+        <div class="install-icon">📱</div>
+        <div class="install-text">
+          <h4>Install NutriPlan</h4>
+          <p>Get quick access to your meal planning tools</p>
+        </div>
+        <div class="install-actions">
+          <button class="btn btn-primary install-btn">Install</button>
+          <button class="btn btn-secondary dismiss-btn">Not now</button>
+        </div>
+      </div>
+    `;
+
+    // Add styles
+    installBanner.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      background: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      padding: 16px;
+      max-width: 400px;
+      margin: 0 auto;
+    `;
+
+    document.body.appendChild(installBanner);
+
+    // Handle install button click
+    const installBtn = installBanner.querySelector('.install-btn');
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`User response to the install prompt: ${outcome}`);
+        deferredPrompt = null;
+      }
+      installBanner.remove();
+    });
+
+    // Handle dismiss button click
+    const dismissBtn = installBanner.querySelector('.dismiss-btn');
+    dismissBtn.addEventListener('click', () => {
+      installBanner.remove();
+    });
+
+    // Auto-dismiss after 10 seconds
+    setTimeout(() => {
+      if (installBanner.parentNode) {
+        installBanner.remove();
+      }
+    }, 10000);
+  }
+
+  /**
+   * Show update notification
+   */
+  showUpdateNotification() {
+    const updateBanner = document.createElement('div');
+    updateBanner.className = 'update-banner';
+    updateBanner.innerHTML = `
+      <div class="update-content">
+        <div class="update-icon">🔄</div>
+        <div class="update-text">
+          <h4>Update Available</h4>
+          <p>New features and improvements are ready</p>
+        </div>
+        <div class="update-actions">
+          <button class="btn btn-primary update-btn">Update</button>
+          <button class="btn btn-secondary dismiss-update-btn">Later</button>
+        </div>
+      </div>
+    `;
+
+    // Add styles
+    updateBanner.style.cssText = `
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      background: var(--card-background);
+      border: 1px solid var(--primary-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      padding: 16px;
+      max-width: 400px;
+      margin: 0 auto;
+    `;
+
+    document.body.appendChild(updateBanner);
+
+    // Handle update button click
+    const updateBtn = updateBanner.querySelector('.update-btn');
+    updateBtn.addEventListener('click', () => {
+      window.location.reload();
+    });
+
+    // Handle dismiss button click
+    const dismissBtn = updateBanner.querySelector('.dismiss-update-btn');
+    dismissBtn.addEventListener('click', () => {
+      updateBanner.remove();
+    });
+  }
+
+  /**
+   * Setup offline detection
+   */
+  setupOfflineDetection() {
+    // Disable online/offline notifications and listeners while keeping PWA intact
+    // Only set an initial body class to allow styling if desired; no events/toasts
+    if (navigator.onLine) {
+      document.body.classList.remove('offline');
+    } else {
+      document.body.classList.add('offline');
+    }
+  }
+
+  /**
+   * Sync offline data when back online
+   */
+  syncOfflineData() {
+    // Trigger background sync
+    if ('serviceWorker' in navigator && 'sync' in window.ServiceWorkerRegistration.prototype) {
+      navigator.serviceWorker.ready.then((registration) => {
+        return registration.sync.register('background-sync-meals');
+      });
+    }
+
+    // Trigger data refresh (without showing notification)
+    this.refreshPageData();
   }
 }
 

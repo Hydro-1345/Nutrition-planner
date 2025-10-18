@@ -1,0 +1,30 @@
+{
+  "name": "nutrition-planner-pwa",
+  "version": "1.0.0",
+  "description": "A modern, full-stack Progressive Web App for nutrition planning and meal tracking",
+  "main": "server/server.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm run dev",
+    "build": "cd client && npm run build",
+    "start": "cd server && npm start",
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install"
+  },
+  "keywords": [
+    "nutrition",
+    "meal-planner",
+    "pwa",
+    "react",
+    "nodejs",
+    "mongodb",
+    "health"
+  ],
+  "author": "John Oni // Digital Architect",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.1.10",
+    "vite": "^7.1.10"
+  }
+}
