@@ -123,7 +123,7 @@ export const AuthProvider = ({ children }) => {
   const signup = async (userData) => {
     dispatch({ type: 'LOGIN_START' })
     try {
-      const response = await authAPI.signup(userData)
+      const response = await authAPI.register(userData)
       const { user, token } = response.data
       
       localStorage.setItem('token', token)
@@ -147,45 +147,9 @@ export const AuthProvider = ({ children }) => {
 
   // Logout function
   const logout = async () => {
-    try {
-      await authAPI.logout()
-    } catch (error) {
-      console.error('Logout error:', error)
-    } finally {
-      localStorage.removeItem('token')
-      dispatch({ type: 'LOGOUT' })
-      toast.success('Logged out successfully')
-    }
-  }
-
-  // Update user profile
-  const updateProfile = async (profileData) => {
-    try {
-      const response = await authAPI.updateProfile(profileData)
-      dispatch({
-        type: 'UPDATE_USER',
-        payload: response.data.user
-      })
-      toast.success('Profile updated successfully')
-      return { success: true }
-    } catch (error) {
-      const message = error.response?.data?.message || 'Profile update failed'
-      toast.error(message)
-      return { success: false, error: message }
-    }
-  }
-
-  // Change password
-  const changePassword = async (passwordData) => {
-    try {
-      await authAPI.changePassword(passwordData)
-      toast.success('Password changed successfully')
-      return { success: true }
-    } catch (error) {
-      const message = error.response?.data?.message || 'Password change failed'
-      toast.error(message)
-      return { success: false, error: message }
-    }
+    localStorage.removeItem('token')
+    dispatch({ type: 'LOGOUT' })
+    toast.success('Logged out successfully')
   }
 
   // Clear error
@@ -198,8 +162,6 @@ export const AuthProvider = ({ children }) => {
     login,
     signup,
     logout,
-    updateProfile,
-    changePassword,
     clearError
   }
 

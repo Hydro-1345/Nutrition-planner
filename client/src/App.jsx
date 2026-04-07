@@ -1,6 +1,5 @@
 import { Routes, Route } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
-import { motion } from 'framer-motion'
 
 // Components
 import Navbar from './components/layout/Navbar'
@@ -12,9 +11,6 @@ import PWAInstallPrompt from './components/ui/PWAInstallPrompt'
 // Lazy load pages for better performance
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
-const NutritionSearch = lazy(() => import('./pages/NutritionSearch'))
-const MealPlanner = lazy(() => import('./pages/MealPlanner'))
-const Profile = lazy(() => import('./pages/Profile'))
 const Login = lazy(() => import('./pages/auth/Login'))
 const Signup = lazy(() => import('./pages/auth/Signup'))
 const NotFound = lazy(() => import('./pages/NotFound'))
@@ -43,21 +39,6 @@ function App() {
             <Route path="/dashboard" element={
               <ProtectedRoute>
                 <Dashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/nutrition" element={
-              <ProtectedRoute>
-                <NutritionSearch />
-              </ProtectedRoute>
-            } />
-            <Route path="/meal-planner" element={
-              <ProtectedRoute>
-                <MealPlanner />
-              </ProtectedRoute>
-            } />
-            <Route path="/profile" element={
-              <ProtectedRoute>
-                <Profile />
               </ProtectedRoute>
             } />
             

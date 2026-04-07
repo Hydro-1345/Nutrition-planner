@@ -4,69 +4,48 @@ const User = require('../models/User');
 // Middleware to verify JWT token
 const authenticate = async (req, res, next) => {
   try {
-    // Get token from header
     const authHeader = req.header('Authorization');
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({
-        success: false,
         message: 'Access denied. No token provided.'
       });
     }
 
-    // Extract token
-    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+    const token = authHeader.substring(7);
 
     if (!token) {
       return res.status(401).json({
-        success: false,
         message: 'Access denied. No token provided.'
       });
     }
 
-    // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     
-    // Get user from database
     const user = await User.findById(decoded.userId).select('-password');
     
     if (!user) {
       return res.status(401).json({
-        success: false,
-        message: 'Invalid token. User not found.'
+        message: 'Invalid token.'
       });
     }
 
-    // Check if user account is still active
-    if (!user.isEmailVerified) {
-      return res.status(401).json({
-        success: false,
-        message: 'Please verify your email address to continue.'
-      });
-    }
-
-    // Add user to request object
     req.user = user;
     next();
   } catch (error) {
-    console.error('Auth middleware error:', error);
-    
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({
-        success: false,
         message: 'Invalid token.'
       });
     }
     
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({
-        success: false,
         message: 'Token expired. Please login again.'
       });
     }
 
     return res.status(500).json({
-      success: false,
       message: 'Server error during authentication.'
     });
   }
@@ -77,14 +56,12 @@ const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
-        success: false,
         message: 'Access denied. Please login first.'
       });
     }
 
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
-        success: false,
         message: 'Access denied. Insufficient permissions.'
       });
     }
@@ -102,7 +79,6 @@ const checkOwnership = (Model, paramName = 'id') => {
 
       if (!resource) {
         return res.status(404).json({
-          success: false,
           message: 'Resource not found.'
         });
       }
@@ -110,7 +86,6 @@ const checkOwnership = (Model, paramName = 'id') => {
       // Check if user owns the resource
       if (resource.userId && resource.userId.toString() !== req.user._id.toString()) {
         return res.status(403).json({
-          success: false,
           message: 'Access denied. You can only access your own resources.'
         });
       }
@@ -118,9 +93,7 @@ const checkOwnership = (Model, paramName = 'id') => {
       req.resource = resource;
       next();
     } catch (error) {
-      console.error('Ownership check error:', error);
       return res.status(500).json({
-        success: false,
         message: 'Server error during ownership verification.'
       });
     }
@@ -151,7 +124,6 @@ const optionalAuth = async (req, res, next) => {
     
     next();
   } catch (error) {
-    // If token is invalid, just continue without user
     next();
   }
 };

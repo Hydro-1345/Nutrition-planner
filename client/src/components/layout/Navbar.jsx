@@ -6,13 +6,9 @@ import {
   X, 
   User, 
   LogOut, 
-  Settings, 
   Sun, 
   Moon, 
-  Search,
-  Calendar,
   BarChart3,
-  Home
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTheme } from '../../contexts/ThemeContext'
@@ -33,8 +29,6 @@ const Navbar = () => {
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
-    { name: 'Nutrition', href: '/nutrition', icon: Search },
-    { name: 'Meal Planner', href: '/meal-planner', icon: Calendar },
   ]
 
   const isActive = (path) => location.pathname === path
@@ -120,20 +114,12 @@ const Navbar = () => {
                       className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50"
                     >
                       <Link
-                        to="/profile"
+                        to="/dashboard"
                         className="flex items-center space-x-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                         onClick={() => setIsProfileOpen(false)}
                       >
                         <User className="w-4 h-4" />
-                        <span>Profile</span>
-                      </Link>
-                      <Link
-                        to="/profile"
-                        className="flex items-center space-x-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        onClick={() => setIsProfileOpen(false)}
-                      >
-                        <Settings className="w-4 h-4" />
-                        <span>Settings</span>
+                        <span>Account</span>
                       </Link>
                       <hr className="my-1 border-gray-200 dark:border-gray-700" />
                       <button
@@ -208,12 +194,12 @@ const Navbar = () => {
                     })}
                     <hr className="my-2 border-gray-200 dark:border-gray-700" />
                     <Link
-                      to="/profile"
+                      to="/dashboard"
                       className="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <User className="w-5 h-5" />
-                      <span>Profile</span>
+                      <span>Account</span>
                     </Link>
                     <button
                       onClick={handleLogout}

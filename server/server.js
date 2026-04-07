@@ -1,5 +1,4 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
@@ -7,13 +6,14 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
-// Import routes
-const authRoutes = require('./routes/auth');
-const nutritionRoutes = require('./routes/nutrition');
-const mealPlanRoutes = require('./routes/mealPlans');
-const userRoutes = require('./routes/users');
+const { connectDb } = require('./config/db');
+const Food = require('./models/Food');
+const { seedFoods } = require('./utils/seedFoods');
 
-// Import middleware
+const authRoutes = require('./routes/auth');
+const foodRoutes = require('./routes/foods');
+const logRoutes = require('./routes/logs');
+
 const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
 
@@ -65,56 +65,45 @@ app.get('/api/health', (req, res) => {
 
 // API routes
 app.use('/api/auth', authRoutes);
-app.use('/api/nutrition', nutritionRoutes);
-app.use('/api/mealplans', mealPlanRoutes);
-app.use('/api/users', userRoutes);
+app.use('/api/foods', foodRoutes);
+app.use('/api/logs', logRoutes);
 
 // Error handling middleware
 app.use(notFound);
 app.use(errorHandler);
 
-// Database connection
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
-    console.log(`🍃 MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error('❌ Database connection error:', error.message);
-    process.exit(1);
-  }
-};
-
 // Graceful shutdown
 process.on('SIGTERM', () => {
-  console.log('🛑 SIGTERM received. Shutting down gracefully...');
-  mongoose.connection.close(() => {
-    console.log('🍃 MongoDB connection closed.');
+  console.log('SIGTERM received. Shutting down...');
+  require('mongoose').connection.close(() => {
     process.exit(0);
   });
 });
 
 process.on('SIGINT', () => {
-  console.log('🛑 SIGINT received. Shutting down gracefully...');
-  mongoose.connection.close(() => {
-    console.log('🍃 MongoDB connection closed.');
+  console.log('SIGINT received. Shutting down...');
+  require('mongoose').connection.close(() => {
     process.exit(0);
   });
 });
 
+async function ensureSeedFoods() {
+  const count = await Food.countDocuments();
+  if (count > 0) return;
+  await Food.insertMany(seedFoods, { ordered: false });
+}
+
 // Start server
 const startServer = async () => {
   try {
-    await connectDB();
+    const conn = await connectDb();
+    await ensureSeedFoods();
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-      console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
-      console.log(`🔗 API URL: http://localhost:${PORT}/api`);
+      console.log(`Server running on port ${PORT}`);
+      console.log(`Mongo host: ${conn.host}`);
     });
   } catch (error) {
-    console.error('❌ Failed to start server:', error.message);
+    console.error('Failed to start server:', error.message);
     process.exit(1);
   }
 };

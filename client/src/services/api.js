@@ -39,45 +39,18 @@ api.interceptors.response.use(
 // Auth API
 export const authAPI = {
   login: (credentials) => api.post('/auth/login', credentials),
-  signup: (userData) => api.post('/auth/signup', userData),
-  logout: () => api.post('/auth/logout'),
+  register: (userData) => api.post('/auth/register', userData),
   getMe: () => api.get('/auth/me'),
-  updateProfile: (profileData) => api.put('/auth/profile', profileData),
-  changePassword: (passwordData) => api.put('/auth/password', passwordData),
 }
 
-// Nutrition API
-export const nutritionAPI = {
-  search: (query, params = {}) => 
-    api.get('/nutrition/search', { 
-      params: { q: query, ...params } 
-    }),
-  getFood: (id) => api.get(`/nutrition/food/${id}`),
+export const foodsAPI = {
+  list: () => api.get('/foods'),
+  create: (data) => api.post('/foods', data),
 }
 
-// Meal Plans API
-export const mealPlansAPI = {
-  getAll: (params = {}) => api.get('/mealplans', { params }),
-  getById: (id) => api.get(`/mealplans/${id}`),
-  create: (mealPlanData) => api.post('/mealplans', mealPlanData),
-  update: (id, mealPlanData) => api.put(`/mealplans/${id}`, mealPlanData),
-  delete: (id) => api.delete(`/mealplans/${id}`),
-  getPublic: (params = {}) => api.get('/mealplans/public', { params }),
-  getShared: (token) => api.get(`/mealplans/shared/${token}`),
-  share: (id, expiresInDays) => 
-    api.post(`/mealplans/${id}/share`, { expiresInDays }),
-  addMealToDay: (id, date, mealData) => 
-    api.post(`/mealplans/${id}/days/${date}/meals`, mealData),
-  removeMealFromDay: (id, date, mealId) => 
-    api.delete(`/mealplans/${id}/days/${date}/meals/${mealId}`),
-}
-
-// Users API
-export const usersAPI = {
-  getStats: () => api.get('/users/stats'),
-  getPreferences: () => api.get('/users/preferences'),
-  updatePreferences: (preferences) => 
-    api.put('/users/preferences', preferences),
+export const logsAPI = {
+  list: (params = {}) => api.get('/logs', { params }),
+  create: (data) => api.post('/logs', data),
 }
 
 // Health check
